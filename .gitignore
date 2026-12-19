@@ -1,0 +1,7 @@
+.vs/
+build/
+Debug/
+Release/
+x64/
+*.user
+*.suo
