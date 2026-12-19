@@ -43,3 +43,8 @@ will be covered by codec tests before integration with Photoshop.
       textures.
 
 No Photoshop SDK files or Adobe binaries are stored in this repository.
+
+## License
+
+Project code is licensed under the [MIT License](LICENSE). Adobe SDK materials
+and Blizzard content are subject to their respective terms.
