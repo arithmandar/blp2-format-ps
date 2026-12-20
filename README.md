@@ -23,12 +23,17 @@ Photoshop SDK to exchange image data with Photoshop.
 ## Build and test
 
 Set the user environment variable `PHOTOSHOP_SDK_ROOT` to the extracted SDK
-root containing `pluginsdk`, then restart Visual Studio. For example, with the
-SDK installed in the current user's Downloads folder, run in PowerShell:
+root containing `pluginsdk`, then restart Visual Studio. Keep the SDK outside
+the repository (Adobe's license does not allow redistributing it) and in a
+location that is not cleaned up automatically, such as `C:\Dev\SDKs`. For
+example, run in PowerShell:
 
 ```powershell
-[Environment]::SetEnvironmentVariable('PHOTOSHOP_SDK_ROOT', 'C:\Users\User\Downloads\adobe_photoshop_sdk_2027_win_v1.0', 'User')
+[Environment]::SetEnvironmentVariable('PHOTOSHOP_SDK_ROOT', 'C:\Dev\SDKs\Photoshop_SDK', 'User')
 ```
+
+Environment variable changes only apply to programs started afterwards, so
+restart Visual Studio and any terminals or runner services.
 
 Alternatively, create a local `PhotoshopSDK.props.user` file in the repository
 root (it is ignored by Git), replacing the example path with your SDK root:
@@ -51,6 +56,53 @@ Developer PowerShell after setting `PHOTOSHOP_SDK_ROOT`:
 ```powershell
 msbuild tests\Blp2PhotoshopTests\Blp2PhotoshopTests.vcxproj /t:RunProtocolTests /p:Configuration=Release /p:Platform=x64
 ```
+
+## Automated releases
+
+Releases are built on a dedicated, trusted Windows x64 self-hosted GitHub Actions
+runner. GitHub-hosted runners do not have the Adobe SDK; do not commit or upload
+SDK files. Before enabling releases:
+
+1. Install Visual Studio 2026 with the C++ x64 tools, Windows SDK, Git, GitHub
+   CLI, and the Photoshop 2027 SDK on the runner. Ensure the runner account can
+   read the SDK and set `PHOTOSHOP_SDK_ROOT` to its root. Set the variable for
+   the account running the runner service, then restart the service so it sees
+   the change. Use and distribute SDK-derived binaries only as Adobe's terms
+   permit.
+2. In the repository's **Settings > Actions > Runners**, register the Windows
+   runner and add the custom labels `photoshop-sdk` and `vs2026`. Keep the runner
+   online when releasing. GitHub supplies its `self-hosted`, `Windows`, and
+   `X64` labels automatically.
+3. Enable Actions and allow the workflow to write repository contents. Restrict
+   access to this runner and release tags: self-hosted runners execute repository
+   code and must not run untrusted pull requests or other untrusted workloads.
+
+After the workflow is on the default branch, push a new version tag, for
+example:
+
+```powershell
+git tag v0.2.0
+git push origin v0.2.0
+```
+
+A tag `vMAJOR.MINOR.PATCH` (or the existing `v.MAJOR.MINOR.PATCH` style)
+triggers a Release x64 rebuild, codec and host-protocol tests, and a GitHub
+release containing `BLP2-Photoshop-Windows-x64.zip`. Tags with a hyphenated
+suffix, such as `v0.2.0-rc.1`, produce a prerelease. The ZIP contains only the
+plug-in, README, and license. Install the plug-in as described below; the
+Microsoft Visual C++ x64 runtime may be required.
+
+The job fails rather than overwriting an existing release. If publishing fails,
+check the Actions log and any draft or partial release before retrying. To retry
+an existing tag after resolving the issue, rerun the workflow in Actions, or run
+`gh workflow run release.yml --ref v0.2.0` and monitor it with `gh run list`.
+A local package can be built with (using a process-scoped execution policy):
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\New-ReleasePackage.ps1 -OutputDirectory C:\temp\blp2-release -PhotoshopSDKRoot $env:PHOTOSHOP_SDK_ROOT
+```
+
+Use a new empty output directory for each build.
 
 ## Try in Photoshop
 
