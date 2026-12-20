@@ -16,10 +16,12 @@
 
 namespace {
 constexpr int32_t kMaxDimension = 32767;
+constexpr int32_t kRowsPerTransfer = 64;
 
 struct State {
 	blp2::Image image;
 	int32_t row = 0;
+	int32_t endRow = 0;
 	int16_t channels = 4;
 };
 
@@ -53,19 +55,20 @@ bool transfer(HANDLE handle, std::byte* data, size_t size, bool writing) {
 	return true;
 }
 
-void rectangle(FormatRecordPtr r, int32_t width, int32_t row, bool empty = false) {
+void rectangle(FormatRecordPtr r, int32_t width, int32_t top, int32_t bottom) {
 	if (r->PluginUsing32BitCoordinates) {
-		r->theRect32.left = 0; r->theRect32.top = empty ? 0 : row;
-		r->theRect32.right = empty ? 0 : width; r->theRect32.bottom = empty ? 0 : row + 1;
+		r->theRect32.left = 0; r->theRect32.top = top;
+		r->theRect32.right = width; r->theRect32.bottom = bottom;
 	} else {
-		r->theRect.left = 0; r->theRect.top = empty ? 0 : static_cast<int16>(row);
-		r->theRect.right = empty ? 0 : static_cast<int16>(width);
-		r->theRect.bottom = empty ? 0 : static_cast<int16>(row + 1);
+		r->theRect.left = 0; r->theRect.top = static_cast<int16>(top);
+		r->theRect.right = static_cast<int16>(width);
+		r->theRect.bottom = static_cast<int16>(bottom);
 	}
 }
 
-void setupRow(FormatRecordPtr r, State& state) {
-	rectangle(r, static_cast<int32_t>(state.image.width), state.row);
+void setupRows(FormatRecordPtr r, State& state) {
+	state.endRow = (std::min)(state.row + kRowsPerTransfer, static_cast<int32_t>(state.image.height));
+	rectangle(r, static_cast<int32_t>(state.image.width), state.row, state.endRow);
 	r->loPlane = 0;
 	r->hiPlane = static_cast<int16>(state.channels - 1);
 	r->colBytes = 4;
@@ -110,7 +113,7 @@ int16 readStart(FormatRecordPtr r, intptr_t* data) {
 		r->imageSize.h = static_cast<int16>(state->image.width);
 		r->imageSize.v = static_cast<int16>(state->image.height);
 	}
-	setupRow(r, *state);
+	setupRows(r, *state);
 	*data = reinterpret_cast<intptr_t>(state.release());
 	return noErr;
 }
@@ -123,7 +126,7 @@ int16 validateWrite(FormatRecordPtr r, int32_t& width, int32_t& height) {
 		!((r->planes == 3 && r->transparencyPlane == 0) ||
 		  (r->planes == 4 && r->transparencyPlane == 3)))
 		return fail(r, "BLP2 supports 8-bit RGB with optional transparency and no extra channels.");
-	if (1172ull + static_cast<uint64_t>(width) * height * 4 > INT32_MAX)
+	if (148ull + static_cast<uint64_t>(width) * height * 4 > INT32_MAX)
 		return fail(r, "BLP2 file exceeds the host size-estimate limit.");
 	return noErr;
 }
@@ -137,7 +140,7 @@ int16 writeStart(FormatRecordPtr r, intptr_t* data) {
 	state->channels = r->planes;
 	state->image.rgba.resize(static_cast<size_t>(width) * height * 4, 255);
 	r->transparencyMatting = 0;
-	setupRow(r, *state);
+	setupRows(r, *state);
 	*data = reinterpret_cast<intptr_t>(state.release());
 	return noErr;
 }
@@ -179,10 +182,11 @@ extern "C" __declspec(dllexport) void PluginMain(const int16 selector, FormatRec
 		case formatSelectorReadContinue: case formatSelectorWriteContinue: {
 			auto* state = reinterpret_cast<State*>(*data);
 			if (!state) { *result = fail(r, "Missing BLP2 operation state."); break; }
-			if (++state->row < static_cast<int32_t>(state->image.height)) setupRow(r, *state);
+			state->row = state->endRow;
+			if (state->row < static_cast<int32_t>(state->image.height)) setupRows(r, *state);
 			else {
 				if (selector == formatSelectorWriteContinue) *result = writeComplete(r, *state);
-				rectangle(r, 0, 0, true);
+				rectangle(r, 0, 0, 0);
 				r->data = nullptr;
 				if (*result != noErr) clearState(data, r);
 			}
@@ -194,7 +198,7 @@ extern "C" __declspec(dllexport) void PluginMain(const int16 selector, FormatRec
 			int32_t width = 0, height = 0;
 			*result = validateWrite(r, width, height);
 			if (*result == noErr) {
-				const uint64_t estimate = 1172ull + static_cast<uint64_t>(width) * height * 4;
+				const uint64_t estimate = 148ull + static_cast<uint64_t>(width) * height * 4;
 				r->minDataBytes = r->maxDataBytes = static_cast<int32>(estimate);
 				r->minRsrcBytes = r->maxRsrcBytes = 0;
 				r->data = nullptr;

@@ -33,7 +33,7 @@ bool image_tests() {
 	const auto encoded = blp2::encode(original);
 	ok &= check(static_cast<bool>(encoded), "encode raw");
 	if (encoded) {
-		ok &= check(encoded.bytes.size() == 1180 && encoded.bytes[1172] == std::byte{3} && encoded.bytes[1174] == std::byte{1}, "raw BGRA layout");
+		ok &= check(encoded.bytes.size() == 156 && encoded.bytes[20] == std::byte{148} && encoded.bytes[148] == std::byte{3} && encoded.bytes[150] == std::byte{1}, "raw BGRA layout");
 		const auto decoded = blp2::decode(encoded.bytes);
 		ok &= check(decoded && decoded.image.width == 2 && decoded.image.height == 1 && decoded.image.rgba == original.rgba, "raw round trip");
 		auto truncated = encoded.bytes; truncated.pop_back();

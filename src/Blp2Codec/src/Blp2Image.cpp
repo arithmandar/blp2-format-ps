@@ -8,7 +8,7 @@ namespace blp2 {
 namespace {
 
 constexpr std::size_t kHeaderSize = 148;
-constexpr std::size_t kFullHeaderSize = 1172;
+
 
 std::uint8_t byte_at(std::span<const std::byte> bytes, std::size_t offset) {
 	return std::to_integer<std::uint8_t>(bytes[offset]);
@@ -123,19 +123,19 @@ ImageResult decode(std::span<const std::byte> bytes) {
 
 EncodeResult encode(const Image& image) {
 	const std::uint64_t pixels = std::uint64_t(image.width) * image.height;
-	if (!image.width || !image.height || pixels > (std::numeric_limits<std::uint32_t>::max() - kFullHeaderSize) / 4)
+	if (!image.width || !image.height || pixels > (std::numeric_limits<std::uint32_t>::max() - kHeaderSize) / 4)
 		return {.error = "invalid or oversized BLP2 image"};
 	if (image.rgba.size() != pixels * 4) return {.error = "RGBA buffer size does not match image dimensions"};
-	std::vector<std::byte> bytes(kFullHeaderSize + static_cast<std::size_t>(pixels) * 4);
+	std::vector<std::byte> bytes(kHeaderSize + static_cast<std::size_t>(pixels) * 4);
 	bytes[0] = std::byte{'B'}; bytes[1] = std::byte{'L'}; bytes[2] = std::byte{'P'}; bytes[3] = std::byte{'2'};
 	put_u32(bytes, 4, 1); bytes[8] = std::byte{3}; bytes[9] = std::byte{8}; bytes[10] = std::byte{2};
 	put_u32(bytes, 12, image.width); put_u32(bytes, 16, image.height);
-	put_u32(bytes, 20, static_cast<std::uint32_t>(kFullHeaderSize)); put_u32(bytes, 84, static_cast<std::uint32_t>(pixels * 4));
+	put_u32(bytes, 20, static_cast<std::uint32_t>(kHeaderSize)); put_u32(bytes, 84, static_cast<std::uint32_t>(pixels * 4));
 	for (std::size_t i = 0; i < static_cast<std::size_t>(pixels); ++i) {
-		bytes[kFullHeaderSize + i * 4] = std::byte(image.rgba[i * 4 + 2]);
-		bytes[kFullHeaderSize + i * 4 + 1] = std::byte(image.rgba[i * 4 + 1]);
-		bytes[kFullHeaderSize + i * 4 + 2] = std::byte(image.rgba[i * 4]);
-		bytes[kFullHeaderSize + i * 4 + 3] = std::byte(image.rgba[i * 4 + 3]);
+		bytes[kHeaderSize + i * 4] = std::byte(image.rgba[i * 4 + 2]);
+		bytes[kHeaderSize + i * 4 + 1] = std::byte(image.rgba[i * 4 + 1]);
+		bytes[kHeaderSize + i * 4 + 2] = std::byte(image.rgba[i * 4]);
+		bytes[kHeaderSize + i * 4 + 3] = std::byte(image.rgba[i * 4 + 3]);
 	}
 	return {.bytes = std::move(bytes), .error = {}};
 }

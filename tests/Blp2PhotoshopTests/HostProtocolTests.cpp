@@ -3,6 +3,7 @@
 
 #define WIN32_LEAN_AND_MEAN
 #include <Windows.h>
+#include <algorithm>
 #include <array>
 #include <cstdint>
 #include <cstring>
@@ -68,7 +69,7 @@ struct File {
 	}
 	std::vector<uint8_t> contents() {
 		LARGE_INTEGER size{}; CHECK(GetFileSizeEx(handle, &size));
-		CHECK(size.QuadPart >= 0 && size.QuadPart < 100000);
+		CHECK(size.QuadPart >= 0 && size.QuadPart < 2 * 1024 * 1024);
 		std::vector<uint8_t> bytes(static_cast<size_t>(size.QuadPart));
 		seek(0); DWORD read = 0;
 		CHECK(ReadFile(handle, bytes.data(), static_cast<DWORD>(bytes.size()), &read, nullptr));
@@ -102,16 +103,16 @@ struct Host {
 		record.depth = 8; record.planes = alpha ? 4 : 3;
 		record.transparencyPlane = alpha ? 3 : 0;
 	}
-	void checkRow(int row, int planes, bool coordinates32 = true) const {
+	void checkSmallTransfer(int planes, bool coordinates32 = true) const {
 		CHECK(record.data != nullptr);
 		CHECK(record.loPlane == 0 && record.hiPlane == planes - 1);
 		CHECK(record.colBytes == 4 && record.planeBytes == 1 && record.rowBytes == 8);
 		if (coordinates32) {
 			CHECK(record.theRect32.left == 0 && record.theRect32.right == 2);
-			CHECK(record.theRect32.top == row && record.theRect32.bottom == row + 1);
+			CHECK(record.theRect32.top == 0 && record.theRect32.bottom == 2);
 		} else {
 			CHECK(record.theRect.left == 0 && record.theRect.right == 2);
-			CHECK(record.theRect.top == row && record.theRect.bottom == row + 1);
+			CHECK(record.theRect.top == 0 && record.theRect.bottom == 2);
 		}
 	}
 };
@@ -126,15 +127,15 @@ void put32(std::vector<uint8_t>& bytes, size_t offset, uint32_t value) {
 }
 
 // A self-contained raw BLP2 fixture, independent of the production encoder.
-std::vector<uint8_t> fixture(bool alpha) {
-	std::vector<uint8_t> bytes(1172 + rgba.size());
+std::vector<uint8_t> fixture(bool alpha, size_t offset = 1172) {
+	std::vector<uint8_t> bytes(offset + rgba.size());
 	std::memcpy(bytes.data(), "BLP2", 4);
 	put32(bytes, 4, 1); bytes[8] = 3; bytes[9] = 8; bytes[10] = 2;
 	put32(bytes, 12, 2); put32(bytes, 16, 2);
-	put32(bytes, 20, 1172); put32(bytes, 84, static_cast<uint32_t>(rgba.size()));
+	put32(bytes, 20, static_cast<uint32_t>(offset)); put32(bytes, 84, static_cast<uint32_t>(rgba.size()));
 	for (size_t i = 0; i < rgba.size(); i += 4) {
-		bytes[1172 + i] = rgba[i + 2]; bytes[1172 + i + 1] = rgba[i + 1];
-		bytes[1172 + i + 2] = rgba[i]; bytes[1172 + i + 3] = alpha ? rgba[i + 3] : 255;
+		bytes[offset + i] = rgba[i + 2]; bytes[offset + i + 1] = rgba[i + 1];
+		bytes[offset + i + 2] = rgba[i]; bytes[offset + i + 3] = alpha ? rgba[i + 3] : 255;
 	}
 	return bytes;
 }
@@ -152,16 +153,13 @@ void readImage(Entry entry, bool alpha, bool coordinates32) {
 	CHECK(host.record.imageHRes == (72 << 16) && host.record.imageVRes == (72 << 16));
 	if (coordinates32) CHECK(host.record.imageSize32.h == 2 && host.record.imageSize32.v == 2);
 	else CHECK(host.record.imageSize.h == 2 && host.record.imageSize.v == 2);
-	for (int row = 0; row < 2; ++row) {
-		host.checkRow(row, 4, coordinates32);
-		const auto* pixels = static_cast<const uint8_t*>(host.record.data);
-		for (int x = 0; x < 2; ++x) {
-			const size_t i = static_cast<size_t>(row * 2 + x) * 4;
-			CHECK(pixels[x * 4] == rgba[i] && pixels[x * 4 + 1] == rgba[i + 1]);
-			CHECK(pixels[x * 4 + 2] == rgba[i + 2] && pixels[x * 4 + 3] == (alpha ? rgba[i + 3] : 255));
-		}
-		CHECK(host.call(formatSelectorReadContinue) == noErr);
+	host.checkSmallTransfer(4, coordinates32);
+	const auto* pixels = static_cast<const uint8_t*>(host.record.data);
+	for (size_t i = 0; i < rgba.size(); i += 4) {
+		CHECK(pixels[i] == rgba[i] && pixels[i + 1] == rgba[i + 1]);
+		CHECK(pixels[i + 2] == rgba[i + 2] && pixels[i + 3] == (alpha ? rgba[i + 3] : 255));
 	}
+	CHECK(host.call(formatSelectorReadContinue) == noErr);
 	CHECK(host.record.data == nullptr);
 	CHECK(host.call(formatSelectorReadFinish) == noErr && host.state == 0);
 }
@@ -175,25 +173,88 @@ void writeImage(Entry entry, bool alpha, bool coordinates32) {
 	CHECK(host.call(formatSelectorOptionsStart) == noErr && host.record.data == nullptr);
 	CHECK(host.call(formatSelectorEstimatePrepare) == noErr);
 	CHECK(host.call(formatSelectorEstimateStart) == noErr);
-	CHECK(host.record.minDataBytes == 1188 && host.record.maxDataBytes == 1188);
+	CHECK(host.record.minDataBytes == 164 && host.record.maxDataBytes == 164);
 	CHECK(host.record.minRsrcBytes == 0 && host.record.maxRsrcBytes == 0);
 	CHECK(host.call(formatSelectorWritePrepare) == noErr);
 	CHECK(host.call(formatSelectorWriteStart) == noErr && host.state != 0);
 	CHECK(host.record.transparencyMatting == 0);
-	for (int row = 0; row < 2; ++row) {
-		host.checkRow(row, alpha ? 4 : 3, coordinates32);
-		auto* pixels = static_cast<uint8_t*>(host.record.data);
-		for (int x = 0; x < 2; ++x) {
-			const size_t i = static_cast<size_t>(row * 2 + x) * 4;
-			for (int c = 0; c < (alpha ? 4 : 3); ++c) pixels[x * 4 + c] = rgba[i + c];
-		}
-		CHECK(host.call(formatSelectorWriteContinue) == noErr);
+	host.checkSmallTransfer(alpha ? 4 : 3, coordinates32);
+	auto* pixels = static_cast<uint8_t*>(host.record.data);
+	for (size_t i = 0; i < rgba.size(); i += 4) {
+		for (int c = 0; c < (alpha ? 4 : 3); ++c) pixels[i + c] = rgba[i + c];
 	}
+	CHECK(host.call(formatSelectorWriteContinue) == noErr);
 	CHECK(host.record.data == nullptr);
 	if (coordinates32) CHECK(host.record.theRect32.right == 0 && host.record.theRect32.bottom == 0);
 	else CHECK(host.record.theRect.right == 0 && host.record.theRect.bottom == 0);
 	CHECK(host.call(formatSelectorWriteFinish) == noErr && host.state == 0);
-	CHECK(file.contents() == fixture(alpha));
+	CHECK(file.contents() == fixture(alpha, 148));
+}
+
+void writeLargeImage(Entry entry, bool alpha, bool coordinates32, int height) {
+	constexpr int width = 512, stripRows = 64;
+	File file(alpha ? L"large-alpha" : L"large-rgb");
+	Host host(entry, file.handle, coordinates32);
+	host.saveParameters(alpha, coordinates32);
+	if (coordinates32) { host.record.imageSize32.h = width; host.record.imageSize32.v = height; }
+	else { host.record.imageSize.h = width; host.record.imageSize.v = static_cast<int16>(height); }
+	CHECK(host.call(formatSelectorWriteStart) == noErr);
+	int callbacks = 0;
+	for (int top = 0; top < height; top += stripRows) {
+		const int bottom = (std::min)(top + stripRows, height);
+		if (coordinates32) {
+			CHECK(host.record.theRect32.left == 0 && host.record.theRect32.right == width);
+			CHECK(host.record.theRect32.top == top && host.record.theRect32.bottom == bottom);
+		} else {
+			CHECK(host.record.theRect.left == 0 && host.record.theRect.right == width);
+			CHECK(host.record.theRect.top == top && host.record.theRect.bottom == bottom);
+		}
+		CHECK(host.record.colBytes == 4 && host.record.rowBytes == width * 4 && host.record.planeBytes == 1);
+		auto* pixels = static_cast<uint8_t*>(host.record.data);
+		CHECK(pixels != nullptr);
+		for (int y = top; y < bottom; ++y) for (int x = 0; x < width; ++x) {
+			const size_t p = static_cast<size_t>((y - top) * width + x) * 4;
+			pixels[p] = static_cast<uint8_t>(x / 256 ? 201 : 13);
+			pixels[p + 1] = static_cast<uint8_t>(x);
+			pixels[p + 2] = static_cast<uint8_t>(y);
+			if (alpha) pixels[p + 3] = static_cast<uint8_t>(255 - (x + y) % 256);
+		}
+		CHECK(host.call(formatSelectorWriteContinue) == noErr);
+		++callbacks;
+	}
+	CHECK(callbacks == (height + stripRows - 1) / stripRows);
+	CHECK(host.record.data == nullptr);
+	CHECK(host.call(formatSelectorWriteFinish) == noErr && host.state == 0);
+	const auto bytes = file.contents();
+	CHECK(bytes.size() == 148 + width * height * 4);
+	for (int y = 0; y < height; ++y) for (int x = 0; x < width; ++x) {
+		const size_t p = 148 + static_cast<size_t>(y * width + x) * 4;
+		CHECK(bytes[p] == static_cast<uint8_t>(y));
+		CHECK(bytes[p + 1] == static_cast<uint8_t>(x));
+		CHECK(bytes[p + 2] == (x < 256 ? 13 : 201));
+		CHECK(bytes[p + 3] == (alpha ? 255 - (x + y) % 256 : 255));
+	}
+	host.record.transparencyPlane = -1;
+	CHECK(host.call(formatSelectorReadStart) == noErr);
+	callbacks = 0;
+	for (int top = 0; top < height; top += stripRows) {
+		const int bottom = (std::min)(top + stripRows, height);
+		if (coordinates32) CHECK(host.record.theRect32.top == top && host.record.theRect32.bottom == bottom);
+		else CHECK(host.record.theRect.top == top && host.record.theRect.bottom == bottom);
+		const auto* pixels = static_cast<const uint8_t*>(host.record.data);
+		CHECK(pixels != nullptr);
+		for (int y = top; y < bottom; ++y) for (int x = 0; x < width; ++x) {
+			const size_t p = static_cast<size_t>((y - top) * width + x) * 4;
+			CHECK(pixels[p] == (x < 256 ? 13 : 201));
+			CHECK(pixels[p + 1] == static_cast<uint8_t>(x));
+			CHECK(pixels[p + 2] == static_cast<uint8_t>(y));
+			CHECK(pixels[p + 3] == (alpha ? 255 - (x + y) % 256 : 255));
+		}
+		CHECK(host.call(formatSelectorReadContinue) == noErr);
+		++callbacks;
+	}
+	CHECK(callbacks == (height + stripRows - 1) / stripRows && host.record.data == nullptr);
+	CHECK(host.call(formatSelectorReadFinish) == noErr && host.state == 0);
 }
 
 void badInput(Entry entry) {
@@ -229,7 +290,6 @@ void badOutput(Entry entry) {
 	host.saveParameters(true);
 	CHECK(host.call(formatSelectorWriteStart) == noErr && host.state != 0);
 	host.record.dataFork = reinterpret_cast<intptr_t>(INVALID_HANDLE_VALUE);
-	CHECK(host.call(formatSelectorWriteContinue) == noErr);
 	CHECK(host.call(formatSelectorWriteContinue) == errReportString);
 	CHECK(host.message().find("write") != std::string::npos && host.state == 0 && host.record.data == nullptr);
 	CHECK(host.call(formatSelectorWriteFinish) == noErr && host.state == 0);
@@ -238,14 +298,20 @@ void badOutput(Entry entry) {
 }
 
 void cancelCleanup(Entry entry) {
-	File file(L"cancel"); file.replace(fixture(true));
+	File file(L"cancel");
+	auto bytes = fixture(true, 148);
+	bytes.resize(148 + 2 * 130 * 4, 0);
+	put32(bytes, 16, 130); put32(bytes, 84, 2 * 130 * 4);
+	file.replace(bytes);
 	Host host(entry, file.handle); host.record.transparencyPlane = -1;
 	CHECK(host.call(formatSelectorReadStart) == noErr && host.state != 0);
+	CHECK(host.call(formatSelectorReadContinue) == noErr && host.record.theRect32.top == 64);
 	CHECK(host.call(formatSelectorReadFinish) == noErr && host.state == 0 && host.record.data == nullptr);
-	host.saveParameters(true);
+	host.saveParameters(true); host.record.imageSize32.v = 130;
 	CHECK(host.call(formatSelectorWriteStart) == noErr && host.state != 0);
+	CHECK(host.call(formatSelectorWriteContinue) == noErr && host.record.theRect32.top == 64);
 	CHECK(host.call(formatSelectorWriteFinish) == noErr && host.state == 0 && host.record.data == nullptr);
-	CHECK(file.contents() == fixture(true));
+	CHECK(file.contents() == bytes);
 }
 }
 
@@ -259,6 +325,11 @@ int main() {
 			{"read opaque RGB 16-bit coordinates", [](Entry e) { readImage(e, false, false); }},
 			{"write RGBA 32-bit coordinates", [](Entry e) { writeImage(e, true, true); }},
 			{"write RGB 16-bit coordinates", [](Entry e) { writeImage(e, false, false); }},
+			{"height 63 RGB", [](Entry e) { writeLargeImage(e, false, true, 63); }},
+			{"height 64 RGBA", [](Entry e) { writeLargeImage(e, true, true, 64); }},
+			{"height 65 RGB", [](Entry e) { writeLargeImage(e, false, false, 65); }},
+			{"512x512 RGBA strips", [](Entry e) { writeLargeImage(e, true, true, 512); }},
+			{"512x130 RGB strips with 16-bit coordinates", [](Entry e) { writeLargeImage(e, false, false, 130); }},
 			{"invalid input and file handles", badInput},
 			{"invalid output and file handles", badOutput},
 			{"cancellation cleanup", cancelCleanup}
