@@ -44,8 +44,10 @@ bool check(bool condition, std::string_view message) {
 
 }  // namespace
 
+bool image_tests();
+
 int main() {
-    bool passed = true;
+    bool passed = image_tests();
     auto valid = make_dxt1_file();
     const auto parsed = blp2::parse_header(valid);
     passed &= check(static_cast<bool>(parsed), "accepts a valid BLP2 DXT header");
@@ -62,6 +64,12 @@ int main() {
     passed &= check(!blp2::parse_header(bad_signature), "rejects a bad signature");
     passed &= check(!blp2::parse_header(std::span<const std::byte>(valid).first(147)),
                     "rejects a truncated header");
+
+    auto handmade = valid;
+    handmade[11] = std::byte{2};
+    passed &= check(static_cast<bool>(blp2::parse_header(handmade)), "accepts handmade mipmap flag");
+    handmade[11] = std::byte{3};
+    passed &= check(!blp2::parse_header(handmade), "rejects invalid mipmap flag");
 
     auto out_of_range = valid;
     write_u32_le(out_of_range, 20, 149);

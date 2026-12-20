@@ -43,7 +43,7 @@ HeaderParseResult parse_header(std::span<const std::byte> bytes) {
     header.alpha_depth = std::to_integer<std::uint8_t>(bytes[9]);
     header.alpha_encoding = std::to_integer<std::uint8_t>(bytes[10]);
     const auto mipmap_flag = std::to_integer<std::uint8_t>(bytes[11]);
-    if (mipmap_flag > 1) {
+    if (mipmap_flag > 2) {
         return failure("invalid BLP2 mipmap flag");
     }
     header.has_mipmaps = mipmap_flag != 0;
