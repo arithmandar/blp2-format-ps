@@ -3,7 +3,7 @@
 Each release needs a `## [x.y.z]` section here; `scripts\New-ReleasePackage.ps1`
 copies it into the package and prints it for the GitHub release notes.
 
-## [0.1.1] - 2026-12-21
+## [0.2.0] - 2026-12-21
 
 - Release automation and packaging scripts.
 
