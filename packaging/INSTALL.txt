@@ -12,9 +12,13 @@ Install
    Unblock-File on Blp2-format-ps.8bi in PowerShell.)
 3. Copy Blp2-format-ps.8bi into the Plug-ins folder of your Photoshop
    installation, for example:
-	   C:\Program Files\Adobe\Adobe Photoshop 2027\Plug-ins
+     C:\Program Files\Adobe\Adobe Photoshop 2027\Plug-ins
    Administrator permission may be required.
 4. Start Photoshop and open a .blp file (File > Open).
+
+Upgrading from 0.1.0 or 0.2.0: the plug-in file was renamed from
+Blp2Photoshop.8bi to Blp2-format-ps.8bi. Delete the old Blp2Photoshop.8bi
+from the Plug-ins folder so Photoshop does not load two BLP2 plug-ins.
 
 Saving
 ------
@@ -38,16 +42,19 @@ Troubleshooting
   the Photoshop version you started, and that Photoshop was restarted.
 - The plug-in fails to load: install the Microsoft Visual C++ Redistributable
   (x64) from Microsoft.
-- Compatibility has only been checked against Photoshop 2027.
+- Tested with Adobe Photoshop 2027 only. Earlier versions have not been tested
+  and may not work.
+
+Provided as is, without warranty. Keep backups of your textures.
 
 License: see LICENSE. Adobe SDK materials and Blizzard content are subject to
 their respective terms.
 
 Trademarks:
-- Adobe and Photoshop are either registered trademarks or trademarks
-of Adobe in the United States and/or other countries.
+- Adobe and Photoshop are either registered trademarks or trademarks of Adobe
+  in the United States and/or other countries.
 - World of Warcraft, Warcraft and Blizzard Entertainment are trademarks or
-registered trademarks of Blizzard Entertainment, Inc. in the U.S. and/or
-other countries.
-- This plug-in is an independent work and is not affiliated with, endorsed by,
-or sponsored by Adobe or Blizzard Entertainment.
+  registered trademarks of Blizzard Entertainment, Inc. in the U.S. and/or
+  other countries.
+- This plug-in is an independent work and is not affiliated with, endorsed
+  by, or sponsored by Adobe or Blizzard Entertainment.

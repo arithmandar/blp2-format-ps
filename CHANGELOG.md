@@ -5,11 +5,17 @@ copies it into the package and prints it for the GitHub release notes.
 
 ## [1.0.0] - 2026-12-21
 
-- Renamed the project to "BLP2 Format Plug-in for Adobe Photoshop" and the
-  release package to `BLP2-Format-Plugin-v<version>-Windows-x64.zip`.
+First stable release. Tested with Adobe Photoshop 2027 on Windows x64. No
+changes to how BLP2 files are opened or saved.
+
+- Renamed the project to "BLP2 Format Plug-in for Adobe Photoshop".
+- Renamed the plug-in file from `Blp2Photoshop.8bi` to `Blp2-format-ps.8bi`.
+  If you installed 0.1.0 or 0.2.0, delete the old `Blp2Photoshop.8bi` from
+  your Plug-ins folder.
+- Renamed the release package to `BLP2-Format-Plugin-v1.0.0-Windows-x64.zip`.
+- Added version information to the plug-in file (Properties > Details).
 - Added trademark and non-affiliation notices to the README and INSTALL.txt.
 - Set the copyright holder in LICENSE.
-- No functional changes; package renamed to BLP2-Format-Plugin-v1.0.0-Windows-x64.zip"
 
 ## [0.2.0] - 2026-12-21
 

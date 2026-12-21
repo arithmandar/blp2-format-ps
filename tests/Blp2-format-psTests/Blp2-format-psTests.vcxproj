@@ -8,7 +8,7 @@
 	<VCProjectVersion>18.0</VCProjectVersion>
 	<ProjectGuid>{EF93CA04-D9C5-4A47-A8B8-F727E3ECA0A3}</ProjectGuid>
 	<Keyword>Win32Proj</Keyword>
-	<RootNamespace>Blp2PhotoshopTests</RootNamespace>
+	<RootNamespace>Blp2-format-psTests</RootNamespace>
 	<WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
@@ -40,7 +40,7 @@
   </ItemDefinitionGroup>
   <ItemGroup><ClCompile Include="HostProtocolTests.cpp" /></ItemGroup>
   <ItemGroup>
-	<ProjectReference Include="..\..\src\Blp2Photoshop\Blp2Photoshop.vcxproj">
+	<ProjectReference Include="..\..\src\Blp2-format-ps\Blp2-format-ps.vcxproj">
 	  <Project>{E7269629-0DFB-4A23-977C-708984120343}</Project>
 	  <LinkLibraryDependencies>false</LinkLibraryDependencies>
 	</ProjectReference>

@@ -29,7 +29,7 @@ std::filesystem::path executableDirectory() {
 struct Module {
 	HMODULE handle;
 	Entry entry;
-	Module() : handle(LoadLibraryW((executableDirectory() / L"Blp2Photoshop.8bi").c_str())), entry(nullptr) {
+	Module() : handle(LoadLibraryW((executableDirectory() / L"Blp2-format-ps.8bi").c_str())), entry(nullptr) {
 		CHECK(handle != nullptr);
 		entry = reinterpret_cast<Entry>(GetProcAddress(handle, "PluginMain"));
 		CHECK(entry != nullptr);
