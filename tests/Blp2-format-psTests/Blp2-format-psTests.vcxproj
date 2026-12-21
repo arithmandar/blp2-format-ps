@@ -6,30 +6,26 @@
   </ItemGroup>
   <PropertyGroup Label="Globals">
 	<VCProjectVersion>18.0</VCProjectVersion>
-	<ProjectGuid>{E7269629-0DFB-4A23-977C-708984120343}</ProjectGuid>
+	<ProjectGuid>{EF93CA04-D9C5-4A47-A8B8-F727E3ECA0A3}</ProjectGuid>
 	<Keyword>Win32Proj</Keyword>
-	<RootNamespace>Blp2Photoshop</RootNamespace>
+	<RootNamespace>Blp2-format-psTests</RootNamespace>
 	<WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
   <PropertyGroup Label="Configuration">
-	<ConfigurationType>DynamicLibrary</ConfigurationType>
+	<ConfigurationType>Application</ConfigurationType>
 	<UseDebugLibraries Condition="'$(Configuration)'=='Debug'">true</UseDebugLibraries>
 	<UseDebugLibraries Condition="'$(Configuration)'=='Release'">false</UseDebugLibraries>
 	<PlatformToolset>v145</PlatformToolset>
 	<CharacterSet>Unicode</CharacterSet>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
-  <ImportGroup Label="PropertySheets" />
-  <PropertyGroup Label="UserMacros" />
   <Import Project="$(ProjectDir)..\..\PhotoshopSDK.props.user" Condition="Exists('$(ProjectDir)..\..\PhotoshopSDK.props.user')" />
   <PropertyGroup>
 	<SolutionDir Condition="'$(SolutionDir)'=='' or '$(SolutionDir)'=='*Undefined*' or '$(SolutionDir)'=='$(ProjectDir)'">$(ProjectDir)..\..\</SolutionDir>
 	<PhotoshopSDKRoot Condition="'$(PhotoshopSDKRoot)'==''">$(PHOTOSHOP_SDK_ROOT)</PhotoshopSDKRoot>
 	<OutDir>$(SolutionDir)build\$(Platform)\$(Configuration)\</OutDir>
 	<IntDir>$(SolutionDir)build\obj\$(ProjectName)\$(Platform)\$(Configuration)\</IntDir>
-	<TargetName>Blp2Photoshop</TargetName>
-	<TargetExt>.8bi</TargetExt>
   </PropertyGroup>
   <ItemDefinitionGroup>
 	<ClCompile>
@@ -37,19 +33,23 @@
 	  <SDLCheck>true</SDLCheck>
 	  <ConformanceMode>true</ConformanceMode>
 	  <LanguageStandard>stdcpp20</LanguageStandard>
-	  <PreprocessorDefinitions>WIN32;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-	  <AdditionalIncludeDirectories>$(ProjectDir)..\Blp2Codec\include;$(PhotoshopSDKRoot)\pluginsdk\samplecode\common\includes;$(PhotoshopSDKRoot)\pluginsdk\photoshopapi\photoshop;$(PhotoshopSDKRoot)\pluginsdk\photoshopapi\pica_sp;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+	  <PreprocessorDefinitions>WIN32;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+	  <AdditionalIncludeDirectories>$(PhotoshopSDKRoot)\pluginsdk\samplecode\common\includes;$(PhotoshopSDKRoot)\pluginsdk\photoshopapi\photoshop;$(PhotoshopSDKRoot)\pluginsdk\photoshopapi\pica_sp;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
 	</ClCompile>
-	<Link><SubSystem>Windows</SubSystem></Link>
+	<Link><SubSystem>Console</SubSystem></Link>
   </ItemDefinitionGroup>
-  <ItemGroup><ClCompile Include="Blp2Photoshop.cpp" /></ItemGroup>
-  <ItemGroup><ResourceCompile Include="Blp2Photoshop.rc" /></ItemGroup>
-  <ItemGroup><None Include="PiPLs.json" /></ItemGroup>
+  <ItemGroup><ClCompile Include="HostProtocolTests.cpp" /></ItemGroup>
   <ItemGroup>
-	<ProjectReference Include="..\Blp2Codec\Blp2Codec.vcxproj"><Project>{05E85C6E-AB8D-46BB-8E0C-73D364C4A0C1}</Project></ProjectReference>
+	<ProjectReference Include="..\..\src\Blp2-format-ps\Blp2-format-ps.vcxproj">
+	  <Project>{E7269629-0DFB-4A23-977C-708984120343}</Project>
+	  <LinkLibraryDependencies>false</LinkLibraryDependencies>
+	</ProjectReference>
   </ItemGroup>
   <Target Name="ValidatePhotoshopSDK" BeforeTargets="PrepareForBuild">
 	<Error Condition="'$(PhotoshopSDKRoot)'=='' or !Exists('$(PhotoshopSDKRoot)\pluginsdk\photoshopapi\photoshop\PIFormat.h')" Text="Set PhotoshopSDKRoot (or PHOTOSHOP_SDK_ROOT) to the Photoshop SDK root containing pluginsdk." />
   </Target>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <Target Name="RunProtocolTests" DependsOnTargets="Build">
+	<Exec Command="&quot;$(TargetPath)&quot;" />
+  </Target>
 </Project>

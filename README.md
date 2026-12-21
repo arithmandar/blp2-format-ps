@@ -47,7 +47,7 @@ root (it is ignored by Git), replacing the example path with your SDK root:
 </Project>
 ```
 
-Open or reload `Blp2Photoshop.sln` and build **Release | x64**. You can also
+Open or reload `BLP2-Format-PS.sln` and build **Release | x64**. You can also
 pass `/p:PhotoshopSDKRoot=<SDK root>` to MSBuild. To test the codec
 independently, run `build\x64\Release\Blp2CodecTests.exe` (or the Debug executable).
 
@@ -55,7 +55,7 @@ To run the simulated Photoshop host protocol tests from a Visual Studio
 Developer PowerShell after setting `PHOTOSHOP_SDK_ROOT`:
 
 ```powershell
-msbuild tests\Blp2PhotoshopTests\Blp2PhotoshopTests.vcxproj /t:RunProtocolTests /p:Configuration=Release /p:Platform=x64
+msbuild tests\Blp2-format-psTests\Blp2-format-psTests.vcxproj /t:RunProtocolTests /p:Configuration=Release /p:Platform=x64
 ```
 
 ## Releasing
@@ -65,30 +65,30 @@ machine that compiles. To publish a new version:
 
 1. Add a `## [x.y.z] - yyyy-mm-dd` section to `CHANGELOG.md` summarizing the
    changes.
-2. Build `Blp2Photoshop.sln` as **Release | x64**, run the tests (see above),
+2. Build `BLP2-Format-PS.sln` as **Release | x64**, run the tests (see above),
    and commit everything, including the changelog.
 3. Package the build (no SDK or rebuild is needed for this step):
 
    ```powershell
-   powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\Package-Release.ps1 -Version 0.2.0
+   powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\Package-Release.ps1 -Version 1.0.0
    ```
 
-   This creates `dist\BLP2-Format-Plugin-v0.2.0-Windows-x64.zip` and a `.sha256`
-   file. The ZIP contains `Blp2Photoshop.8bi`, `INSTALL.txt` (from
+   This creates `dist\BLP2-Format-Plugin-v1.0.0-Windows-x64.zip` and a `.sha256`
+   file. The ZIP contains `Blp2-format-ps.8bi`, `INSTALL.txt` (from
    `packaging\INSTALL.txt`), `RELEASE-NOTES.txt` (from the changelog), and the
    license. The script prints the release notes to paste into GitHub and warns
    if the plug-in looks older than the sources or the tree is uncommitted.
-4. Tag and push: `git tag v0.2.0` then `git push origin v0.2.0`.
+4. Tag and push: `git tag v1.0.0` then `git push origin v1.0.0`.
 5. On GitHub, open **Releases > Draft a new release**, choose that tag, paste
    the notes, attach the ZIP and `.sha256`, tick **Set as a pre-release** for
-   versions like `0.2.0-rc.1`, and publish.
+   versions like `1.1.0-rc.1`, and publish.
 
 Each version needs a new output; the script refuses to overwrite an existing
 package. Use and distribute SDK-derived binaries only as Adobe's terms permit.
 
 ## Try in Photoshop
 
-1. Close Photoshop. Copy `build\x64\Release\Blp2Photoshop.8bi` into the
+1. Close Photoshop. Copy `build\x64\Release\Blp2-format-ps.8bi` into the
    `Plug-ins` folder of the Photoshop installation you want to test, for
    example `C:\Program Files\Adobe\Adobe Photoshop 2027\Plug-ins`. This
    may require administrator permission.
@@ -96,11 +96,16 @@ package. Use and distribute SDK-derived binaries only as Adobe's terms permit.
    transparency. To test export, use **File > Save a Copy**, select BLP2, save
    a separate file, and reopen it. Use a copy of the original texture; saving
    changes the encoding and drops mipmaps.
-3. To uninstall, close Photoshop and remove the copied `Blp2Photoshop.8bi`.
+3. To uninstall, close Photoshop and remove the copied `Blp2-format-ps.8bi`.
 
-The plug-in uses the Photoshop 2027 SDK's JSON plug-in resource and has not
-been verified in a running Photoshop installation. Compatibility with earlier
-Photoshop releases is not established.
+Upgrading from 0.1.0 or 0.2.0: the plug-in file was renamed from
+`Blp2Photoshop.8bi` to `Blp2-format-ps.8bi`. Delete the old file so Photoshop
+does not load two BLP2 plug-ins.
+
+The plug-in is built with the Photoshop 2027 SDK and has been tested with Adobe
+Photoshop 2027 on Windows x64. Earlier Photoshop versions have not been tested
+and may not work. The plug-in is provided as is, without warranty (see
+[LICENSE](LICENSE)); keep backups of your textures.
 
 ## BLP2 scope and limitations
 
@@ -109,8 +114,8 @@ Photoshop releases is not established.
 - Saves flattened 8-bit RGB images, with optional transparency, as uncompressed
   BGRA BLP2 without mipmaps. Other color modes and extra channels are rejected;
   layers, metadata, color profiles, and existing mipmaps are not preserved.
-- Real Photoshop integration and representative game textures still need
-  verification; avoid overwriting originals.
+- Not every BLP2 variant found in game data has been tested; save to a new
+  file and avoid overwriting originals.
 
 No Photoshop SDK files or Adobe binaries are stored in this repository.
 

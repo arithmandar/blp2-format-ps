@@ -6,7 +6,7 @@ Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Blp2Codec", "src\Blp2Codec\
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Blp2CodecTests", "tests\Blp2CodecTests\Blp2CodecTests.vcxproj", "{B53212D3-D9CA-4C5C-9C3A-3707A66BC83F}"
 EndProject
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Blp2Photoshop", "src\Blp2Photoshop\Blp2Photoshop.vcxproj", "{E7269629-0DFB-4A23-977C-708984120343}"
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Blp2-format-ps", "src\Blp2-format-ps\Blp2-format-ps.vcxproj", "{E7269629-0DFB-4A23-977C-708984120343}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -14,16 +14,16 @@ Global
 		Release|x64 = Release|x64
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
-		{05E85C6E-AB8D-46BB-8E0C-73D364C4A0C1}.Debug|x64.ActiveCfg = Release|x64
-		{05E85C6E-AB8D-46BB-8E0C-73D364C4A0C1}.Debug|x64.Build.0 = Release|x64
+		{05E85C6E-AB8D-46BB-8E0C-73D364C4A0C1}.Debug|x64.ActiveCfg = Debug|x64
+		{05E85C6E-AB8D-46BB-8E0C-73D364C4A0C1}.Debug|x64.Build.0 = Debug|x64
 		{05E85C6E-AB8D-46BB-8E0C-73D364C4A0C1}.Release|x64.ActiveCfg = Release|x64
 		{05E85C6E-AB8D-46BB-8E0C-73D364C4A0C1}.Release|x64.Build.0 = Release|x64
-		{B53212D3-D9CA-4C5C-9C3A-3707A66BC83F}.Debug|x64.ActiveCfg = Release|x64
-		{B53212D3-D9CA-4C5C-9C3A-3707A66BC83F}.Debug|x64.Build.0 = Release|x64
+		{B53212D3-D9CA-4C5C-9C3A-3707A66BC83F}.Debug|x64.ActiveCfg = Debug|x64
+		{B53212D3-D9CA-4C5C-9C3A-3707A66BC83F}.Debug|x64.Build.0 = Debug|x64
 		{B53212D3-D9CA-4C5C-9C3A-3707A66BC83F}.Release|x64.ActiveCfg = Release|x64
 		{B53212D3-D9CA-4C5C-9C3A-3707A66BC83F}.Release|x64.Build.0 = Release|x64
-		{E7269629-0DFB-4A23-977C-708984120343}.Debug|x64.ActiveCfg = Release|x64
-		{E7269629-0DFB-4A23-977C-708984120343}.Debug|x64.Build.0 = Release|x64
+		{E7269629-0DFB-4A23-977C-708984120343}.Debug|x64.ActiveCfg = Debug|x64
+		{E7269629-0DFB-4A23-977C-708984120343}.Debug|x64.Build.0 = Debug|x64
 		{E7269629-0DFB-4A23-977C-708984120343}.Release|x64.ActiveCfg = Release|x64
 		{E7269629-0DFB-4A23-977C-708984120343}.Release|x64.Build.0 = Release|x64
 	EndGlobalSection
