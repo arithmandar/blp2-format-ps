@@ -3,13 +3,13 @@
 Each release needs a `## [x.y.z]` section here; `scripts\Package-Release.ps1`
 copies it into the package and prints it for the GitHub release notes.
 
-## [0.3.0] - 2026-12-21
+## [1.0.0] - 2026-12-21
 
 - Renamed the project to "BLP2 Format Plug-in for Adobe Photoshop" and the
   release package to `BLP2-Format-Plugin-v<version>-Windows-x64.zip`.
 - Added trademark and non-affiliation notices to the README and INSTALL.txt.
 - Set the copyright holder in LICENSE.
-- No functional changes; package renamed to BLP2-Format-Plugin-v0.3.0-Windows-x64.zip"
+- No functional changes; package renamed to BLP2-Format-Plugin-v1.0.0-Windows-x64.zip"
 
 ## [0.2.0] - 2026-12-21
 
