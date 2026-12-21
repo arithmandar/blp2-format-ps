@@ -3,8 +3,8 @@ JSON_PIPL JSON "PiPLs.json"
 // Version information shown in the file's Properties > Details tab.
 // Keep in sync with CHANGELOG.md and the ComponentVersion fields in PiPLs.json.
 1 VERSIONINFO
-FILEVERSION 1,0,0,0
-PRODUCTVERSION 1,0,0,0
+FILEVERSION 1,0,1,0
+PRODUCTVERSION 1,0,1,0
 FILEFLAGSMASK 0x3FL
 FILEFLAGS 0x0L
 FILEOS 0x40004L
@@ -17,12 +17,12 @@ BEGIN
 		BEGIN
 			VALUE "CompanyName", "Arith Hsu"
 			VALUE "FileDescription", "BLP2 Format Plug-in for Adobe Photoshop"
-			VALUE "FileVersion", "1.0.0"
+			VALUE "FileVersion", "1.0.1"
 			VALUE "InternalName", "Blp2-format-ps"
 			VALUE "LegalCopyright", "Copyright (c) 2026 Arith Hsu. MIT License."
 			VALUE "OriginalFilename", "Blp2-format-ps.8bi"
 			VALUE "ProductName", "BLP2 Format Plug-in for Adobe Photoshop"
-			VALUE "ProductVersion", "1.0.0"
+			VALUE "ProductVersion", "1.0.1"
 		END
 	END
 	BLOCK "VarFileInfo"

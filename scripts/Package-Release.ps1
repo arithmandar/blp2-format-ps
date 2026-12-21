@@ -9,7 +9,7 @@ the plug-in, INSTALL.txt, RELEASE-NOTES.txt (taken from the matching CHANGELOG.m
 section) and LICENSE. A .sha256 file is written next to the ZIP.
 
 .EXAMPLE
-.\scripts\Package-Release.ps1 -Version 1.0.0
+.\scripts\Package-Release.ps1 -Version 1.0.1
 #>
 [CmdletBinding()]
 param(

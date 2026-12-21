@@ -3,6 +3,19 @@
 Each release needs a `## [x.y.z]` section here; `scripts\Package-Release.ps1`
 copies it into the package and prints it for the GitHub release notes.
 
+## [1.0.1] - 2026-12-21
+
+Documentation fix. The plug-in code is unchanged apart from the version number.
+
+- Fixed the installation instructions: install `Blp2-format-ps.8bi` in the
+  `Plug-ins\File Formats` subfolder (create it if needed), for example
+  `C:\Program Files\Adobe\Adobe Photoshop 2027\Plug-ins\File Formats`.
+  When the plug-in is directly in `Plug-ins`, Photoshop lists BLP2 for saving
+  but cannot open `.blp` files.
+- If you installed 1.0.0 directly in `Plug-ins`, move the file into
+  `Plug-ins\File Formats`.
+- Added this case to Troubleshooting in INSTALL.txt.
+
 ## [1.0.0] - 2026-12-21
 
 First stable release. Tested with Adobe Photoshop 2027 on Windows x64. No

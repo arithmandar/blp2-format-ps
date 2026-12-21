@@ -10,15 +10,18 @@ Install
 2. If you downloaded the ZIP from the internet, right-click the ZIP >
    Properties > tick "Unblock" > OK, then extract it. (Or run
    Unblock-File on Blp2-format-ps.8bi in PowerShell.)
-3. Copy Blp2-format-ps.8bi into the Plug-ins folder of your Photoshop
-   installation, for example:
-     C:\Program Files\Adobe\Adobe Photoshop 2027\Plug-ins
-   Administrator permission may be required.
+3. Copy Blp2-format-ps.8bi into the "File Formats" subfolder of your
+   Photoshop installation's Plug-ins folder, for example:
+     C:\Program Files\Adobe\Adobe Photoshop 2027\Plug-ins\File Formats
+   Create the "File Formats" folder if it does not exist. Administrator
+   permission may be required.
 4. Start Photoshop and open a .blp file (File > Open).
 
 Upgrading from 0.1.0 or 0.2.0: the plug-in file was renamed from
 Blp2Photoshop.8bi to Blp2-format-ps.8bi. Delete the old Blp2Photoshop.8bi
-from the Plug-ins folder so Photoshop does not load two BLP2 plug-ins.
+from the Plug-ins folder (and any subfolder) so Photoshop does not load two
+BLP2 plug-ins. If you placed Blp2-format-ps.8bi directly in Plug-ins, move it
+into Plug-ins\File Formats.
 
 Saving
 ------
@@ -34,12 +37,15 @@ BLP1 and JPEG-backed BLP2 are not supported.
 
 Uninstall
 ---------
-Close Photoshop and delete Blp2-format-ps.8bi from the Plug-ins folder.
+Close Photoshop and delete Blp2-format-ps.8bi from the Plug-ins\File Formats
+folder.
 
 Troubleshooting
 ---------------
-- BLP2 is not listed: confirm the .8bi is directly in the Plug-ins folder of
-  the Photoshop version you started, and that Photoshop was restarted.
+- BLP2 is not listed, or Photoshop does not recognize .blp files when
+  opening them even though saving as BLP2 works: make sure the .8bi is in
+  Plug-ins\File Formats, not directly in Plug-ins, for the Photoshop version
+  you started, and restart Photoshop.
 - The plug-in fails to load: install the Microsoft Visual C++ Redistributable
   (x64) from Microsoft.
 - Tested with Adobe Photoshop 2027 only. Earlier versions have not been tested
