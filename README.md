@@ -47,7 +47,7 @@ root (it is ignored by Git), replacing the example path with your SDK root:
 </Project>
 ```
 
-Open or reload `Blp2Photoshop.sln` and build **Release | x64**. You can also
+Open or reload `BLP2-Format-PS.sln` and build **Release | x64**. You can also
 pass `/p:PhotoshopSDKRoot=<SDK root>` to MSBuild. To test the codec
 independently, run `build\x64\Release\Blp2CodecTests.exe` (or the Debug executable).
 
@@ -65,7 +65,7 @@ machine that compiles. To publish a new version:
 
 1. Add a `## [x.y.z] - yyyy-mm-dd` section to `CHANGELOG.md` summarizing the
    changes.
-2. Build `Blp2Photoshop.sln` as **Release | x64**, run the tests (see above),
+2. Build `BLP2-Format-PS.sln` as **Release | x64**, run the tests (see above),
    and commit everything, including the changelog.
 3. Package the build (no SDK or rebuild is needed for this step):
 

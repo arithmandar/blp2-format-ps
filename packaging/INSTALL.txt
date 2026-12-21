@@ -43,9 +43,11 @@ Troubleshooting
 License: see LICENSE. Adobe SDK materials and Blizzard content are subject to
 their respective terms.
 
-Trademarks: Adobe and Photoshop are either registered trademarks or trademarks
-of Adobe in the United States and/or other countries. World of Warcraft,
-Warcraft and Blizzard Entertainment are trademarks or registered trademarks of
-Blizzard Entertainment, Inc. in the U.S. and/or other countries. This plug-in
-is an independent work and is not affiliated with, endorsed by, or sponsored by
-Adobe or Blizzard Entertainment.
+Trademarks: 
+- Adobe and Photoshop are either registered trademarks or trademarks
+of Adobe in the United States and/or other countries. 
+- World of Warcraft, Warcraft and Blizzard Entertainment are trademarks or 
+registered trademarks of Blizzard Entertainment, Inc. in the U.S. and/or 
+other countries. 
+- This plug-in is an independent work and is not affiliated with, endorsed by, 
+or sponsored by Adobe or Blizzard Entertainment.
