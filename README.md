@@ -70,15 +70,15 @@ machine that compiles. To publish a new version:
 3. Package the build (no SDK or rebuild is needed for this step):
 
    ```powershell
-   powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\Package-Release.ps1 -Version 1.0.0
+   powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\Package-Release.ps1 -Version 1.0.1
    ```
 
-   This creates `dist\BLP2-Format-Plugin-v1.0.0-Windows-x64.zip` and a `.sha256`
+   This creates `dist\BLP2-Format-Plugin-v1.0.1-Windows-x64.zip` and a `.sha256`
    file. The ZIP contains `Blp2-format-ps.8bi`, `INSTALL.txt` (from
    `packaging\INSTALL.txt`), `RELEASE-NOTES.txt` (from the changelog), and the
    license. The script prints the release notes to paste into GitHub and warns
    if the plug-in looks older than the sources or the tree is uncommitted.
-4. Tag and push: `git tag v1.0.0` then `git push origin v1.0.0`.
+4. Tag and push: `git tag v1.0.1` then `git push origin v1.0.1`.
 5. On GitHub, open **Releases > Draft a new release**, choose that tag, paste
    the notes, attach the ZIP and `.sha256`, tick **Set as a pre-release** for
    versions like `1.1.0-rc.1`, and publish.
@@ -89,18 +89,26 @@ package. Use and distribute SDK-derived binaries only as Adobe's terms permit.
 ## Try in Photoshop
 
 1. Close Photoshop. Copy `build\x64\Release\Blp2-format-ps.8bi` into the
-   `Plug-ins` folder of the Photoshop installation you want to test, for
-   example `C:\Program Files\Adobe\Adobe Photoshop 2027\Plug-ins`. This
-   may require administrator permission.
+   `Plug-ins\File Formats` folder of the Photoshop installation you want to
+   test, for example
+   `C:\Program Files\Adobe\Adobe Photoshop 2027\Plug-ins\File Formats`.
+   Create the `File Formats` folder if it does not exist. This may require
+   administrator permission.
+
+   Place the plug-in in `File Formats`, not directly in `Plug-ins`. When it is
+   directly in `Plug-ins`, Photoshop 2027 lists BLP2 for saving but does not
+   open `.blp` files.
 2. Start Photoshop, open a supported `.blp` file, and inspect its colors and
    transparency. To test export, use **File > Save a Copy**, select BLP2, save
    a separate file, and reopen it. Use a copy of the original texture; saving
    changes the encoding and drops mipmaps.
-3. To uninstall, close Photoshop and remove the copied `Blp2-format-ps.8bi`.
+3. To uninstall, close Photoshop and remove `Blp2-format-ps.8bi` from
+   `Plug-ins\File Formats`.
 
 Upgrading from 0.1.0 or 0.2.0: the plug-in file was renamed from
 `Blp2Photoshop.8bi` to `Blp2-format-ps.8bi`. Delete the old file so Photoshop
-does not load two BLP2 plug-ins.
+does not load two BLP2 plug-ins, and move the new file into
+`Plug-ins\File Formats` if you placed it directly in `Plug-ins`.
 
 The plug-in is built with the Photoshop 2027 SDK and has been tested with Adobe
 Photoshop 2027 on Windows x64. Earlier Photoshop versions have not been tested
