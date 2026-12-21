@@ -55,7 +55,7 @@ To run the simulated Photoshop host protocol tests from a Visual Studio
 Developer PowerShell after setting `PHOTOSHOP_SDK_ROOT`:
 
 ```powershell
-msbuild tests\Blp2PhotoshopTests\Blp2PhotoshopTests.vcxproj /t:RunProtocolTests /p:Configuration=Release /p:Platform=x64
+msbuild tests\Blp2-format-psTests\Blp2-format-psTests.vcxproj /t:RunProtocolTests /p:Configuration=Release /p:Platform=x64
 ```
 
 ## Releasing
@@ -74,7 +74,7 @@ machine that compiles. To publish a new version:
    ```
 
    This creates `dist\BLP2-Format-Plugin-v0.2.0-Windows-x64.zip` and a `.sha256`
-   file. The ZIP contains `Blp2Photoshop.8bi`, `INSTALL.txt` (from
+   file. The ZIP contains `Blp2-format-ps.8bi`, `INSTALL.txt` (from
    `packaging\INSTALL.txt`), `RELEASE-NOTES.txt` (from the changelog), and the
    license. The script prints the release notes to paste into GitHub and warns
    if the plug-in looks older than the sources or the tree is uncommitted.
@@ -88,7 +88,7 @@ package. Use and distribute SDK-derived binaries only as Adobe's terms permit.
 
 ## Try in Photoshop
 
-1. Close Photoshop. Copy `build\x64\Release\Blp2Photoshop.8bi` into the
+1. Close Photoshop. Copy `build\x64\Release\Blp2-format-ps.8bi` into the
    `Plug-ins` folder of the Photoshop installation you want to test, for
    example `C:\Program Files\Adobe\Adobe Photoshop 2027\Plug-ins`. This
    may require administrator permission.
@@ -96,7 +96,7 @@ package. Use and distribute SDK-derived binaries only as Adobe's terms permit.
    transparency. To test export, use **File > Save a Copy**, select BLP2, save
    a separate file, and reopen it. Use a copy of the original texture; saving
    changes the encoding and drops mipmaps.
-3. To uninstall, close Photoshop and remove the copied `Blp2Photoshop.8bi`.
+3. To uninstall, close Photoshop and remove the copied `Blp2-format-ps.8bi`.
 
 The plug-in uses the Photoshop 2027 SDK's JSON plug-in resource and has not
 been verified in a running Photoshop installation. Compatibility with earlier

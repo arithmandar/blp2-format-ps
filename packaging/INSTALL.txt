@@ -9,8 +9,8 @@ Install
 1. Close Photoshop.
 2. If you downloaded the ZIP from the internet, right-click the ZIP >
    Properties > tick "Unblock" > OK, then extract it. (Or run
-   Unblock-File on Blp2Photoshop.8bi in PowerShell.)
-3. Copy Blp2Photoshop.8bi into the Plug-ins folder of your Photoshop
+   Unblock-File on Blp2-format-ps.8bi in PowerShell.)
+3. Copy Blp2-format-ps.8bi into the Plug-ins folder of your Photoshop
    installation, for example:
 	   C:\Program Files\Adobe\Adobe Photoshop 2027\Plug-ins
    Administrator permission may be required.
@@ -30,7 +30,7 @@ BLP1 and JPEG-backed BLP2 are not supported.
 
 Uninstall
 ---------
-Close Photoshop and delete Blp2Photoshop.8bi from the Plug-ins folder.
+Close Photoshop and delete Blp2-format-ps.8bi from the Plug-ins folder.
 
 Troubleshooting
 ---------------

@@ -4,7 +4,7 @@ Packages the already-built Release x64 plug-in into a ZIP for a GitHub release.
 
 .DESCRIPTION
 Does not build anything and does not need the Photoshop SDK. Build
-Blp2Photoshop.sln as Release | x64 first, then run this script. The ZIP contains
+BLP2-Format-PS.sln as Release | x64 first, then run this script. The ZIP contains
 the plug-in, INSTALL.txt, RELEASE-NOTES.txt (taken from the matching CHANGELOG.md
 section) and LICENSE. A .sha256 file is written next to the ZIP.
 
@@ -24,7 +24,7 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 if (-not $OutputDirectory) { $OutputDirectory = Join-Path $root 'dist' }
 
-$plugin = Join-Path $root 'build\x64\Release\Blp2Photoshop.8bi'
+$plugin = Join-Path $root 'build\x64\Release\Blp2-format-ps.8bi'
 $installTemplate = Join-Path $root 'packaging\INSTALL.txt'
 $license = Join-Path $root 'LICENSE'
 $changelog = Join-Path $root 'CHANGELOG.md'
@@ -52,7 +52,7 @@ $dirty = $false
 if (Get-Command git -ErrorAction SilentlyContinue) {
 	$commit = (& git -C $root rev-parse --short HEAD 2>$null)
 	if ($LASTEXITCODE -ne 0) { $commit = $null }
-	$dirty = [bool](& git -C $root status --porcelain -- src tests/Blp2CodecTests tests/Blp2PhotoshopTests 2>$null)
+	$dirty = [bool](& git -C $root status --porcelain -- src tests/Blp2CodecTests tests/Blp2-format-psTests 2>$null)
 }
 if ($dirty) {
 	Write-Warning 'There are uncommitted changes under src or tests; the package may not match a tagged commit.'
