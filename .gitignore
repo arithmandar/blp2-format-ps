@@ -6,3 +6,5 @@ Release/
 x64/
 *.user
 *.suo
+UpgradeLog*.htm
+_UpgradeReport_Files/
