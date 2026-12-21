@@ -1,5 +1,6 @@
 .vs/
 build/
+dist/
 Debug/
 Release/
 x64/

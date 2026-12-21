@@ -57,52 +57,33 @@ Developer PowerShell after setting `PHOTOSHOP_SDK_ROOT`:
 msbuild tests\Blp2PhotoshopTests\Blp2PhotoshopTests.vcxproj /t:RunProtocolTests /p:Configuration=Release /p:Platform=x64
 ```
 
-## Automated releases
+## Releasing
 
-Releases are built on a dedicated, trusted Windows x64 self-hosted GitHub Actions
-runner. GitHub-hosted runners do not have the Adobe SDK; do not commit or upload
-SDK files. Before enabling releases:
+Releases are built and published manually; the Adobe SDK is only needed on the
+machine that compiles. To publish a new version:
 
-1. Install Visual Studio 2026 with the C++ x64 tools, Windows SDK, Git, GitHub
-   CLI, and the Photoshop 2027 SDK on the runner. Ensure the runner account can
-   read the SDK and set `PHOTOSHOP_SDK_ROOT` to its root. Set the variable for
-   the account running the runner service, then restart the service so it sees
-   the change. Use and distribute SDK-derived binaries only as Adobe's terms
-   permit.
-2. In the repository's **Settings > Actions > Runners**, register the Windows
-   runner and add the custom labels `photoshop-sdk` and `vs2026`. Keep the runner
-   online when releasing. GitHub supplies its `self-hosted`, `Windows`, and
-   `X64` labels automatically.
-3. Enable Actions and allow the workflow to write repository contents. Restrict
-   access to this runner and release tags: self-hosted runners execute repository
-   code and must not run untrusted pull requests or other untrusted workloads.
+1. Add a `## [x.y.z] - yyyy-mm-dd` section to `CHANGELOG.md` summarizing the
+   changes.
+2. Build `Blp2Photoshop.sln` as **Release | x64**, run the tests (see above),
+   and commit everything, including the changelog.
+3. Package the build (no SDK or rebuild is needed for this step):
 
-After the workflow is on the default branch, push a new version tag, for
-example:
+   ```powershell
+   powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\Package-Release.ps1 -Version 0.2.0
+   ```
 
-```powershell
-git tag v0.2.0
-git push origin v0.2.0
-```
+   This creates `dist\BLP2-Photoshop-v0.2.0-Windows-x64.zip` and a `.sha256`
+   file. The ZIP contains `Blp2Photoshop.8bi`, `INSTALL.txt` (from
+   `packaging\INSTALL.txt`), `RELEASE-NOTES.txt` (from the changelog), and the
+   license. The script prints the release notes to paste into GitHub and warns
+   if the plug-in looks older than the sources or the tree is uncommitted.
+4. Tag and push: `git tag v0.2.0` then `git push origin v0.2.0`.
+5. On GitHub, open **Releases > Draft a new release**, choose that tag, paste
+   the notes, attach the ZIP and `.sha256`, tick **Set as a pre-release** for
+   versions like `0.2.0-rc.1`, and publish.
 
-A tag `vMAJOR.MINOR.PATCH` (or the existing `v.MAJOR.MINOR.PATCH` style)
-triggers a Release x64 rebuild, codec and host-protocol tests, and a GitHub
-release containing `BLP2-Photoshop-Windows-x64.zip`. Tags with a hyphenated
-suffix, such as `v0.2.0-rc.1`, produce a prerelease. The ZIP contains only the
-plug-in, README, and license. Install the plug-in as described below; the
-Microsoft Visual C++ x64 runtime may be required.
-
-The job fails rather than overwriting an existing release. If publishing fails,
-check the Actions log and any draft or partial release before retrying. To retry
-an existing tag after resolving the issue, rerun the workflow in Actions, or run
-`gh workflow run release.yml --ref v0.2.0` and monitor it with `gh run list`.
-A local package can be built with (using a process-scoped execution policy):
-
-```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\New-ReleasePackage.ps1 -OutputDirectory C:\temp\blp2-release -PhotoshopSDKRoot $env:PHOTOSHOP_SDK_ROOT
-```
-
-Use a new empty output directory for each build.
+Each version needs a new output; the script refuses to overwrite an existing
+package. Use and distribute SDK-derived binaries only as Adobe's terms permit.
 
 ## Try in Photoshop
 
