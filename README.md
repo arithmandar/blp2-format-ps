@@ -1,6 +1,7 @@
-# BLP2 Photoshop
+# BLP2 Format Plug-in for Adobe Photoshop
 
-Windows x64 Adobe Photoshop File Format plug-in and BLP2 codec.
+A Windows x64 file format plug-in for Adobe Photoshop that opens and saves
+BLP2 textures, plus a standalone BLP2 codec library.
 
 ## Project approach
 
@@ -72,7 +73,7 @@ machine that compiles. To publish a new version:
    powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\Package-Release.ps1 -Version 0.2.0
    ```
 
-   This creates `dist\BLP2-Photoshop-v0.2.0-Windows-x64.zip` and a `.sha256`
+   This creates `dist\BLP2-Format-Plugin-v0.2.0-Windows-x64.zip` and a `.sha256`
    file. The ZIP contains `Blp2Photoshop.8bi`, `INSTALL.txt` (from
    `packaging\INSTALL.txt`), `RELEASE-NOTES.txt` (from the changelog), and the
    license. The script prints the release notes to paste into GitHub and warns
@@ -113,7 +114,24 @@ Photoshop releases is not established.
 
 No Photoshop SDK files or Adobe binaries are stored in this repository.
 
+## Game assets
+
+The codec is written from publicly available community documentation of the
+BLP2 format. This repository contains no Blizzard game files, and none should be
+added: do not commit, attach to issues, or include in pull requests any
+texture or other file extracted from World of Warcraft, whether original or
+converted. Tests use synthetic images generated in code.
+
 ## License
 
 Project code is licensed under the [MIT License](LICENSE). Adobe SDK materials
 and Blizzard content are subject to their respective terms.
+
+## Trademarks
+
+Adobe and Photoshop are either registered trademarks or trademarks of Adobe in
+the United States and/or other countries. World of Warcraft, Warcraft and
+Blizzard Entertainment are trademarks or registered trademarks of Blizzard
+Entertainment, Inc. in the U.S. and/or other countries. This project is an
+independent work and is not affiliated with, endorsed by, or sponsored by Adobe
+or Blizzard Entertainment.

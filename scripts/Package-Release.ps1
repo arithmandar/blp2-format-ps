@@ -64,7 +64,7 @@ if ($newestSource -and $newestSource.LastWriteTime -gt (Get-Item -LiteralPath $p
 	Write-Warning "Plug-in is older than $($newestSource.FullName). Rebuild Release | x64 before releasing."
 }
 
-$name = "BLP2-Photoshop-v$Version-Windows-x64"
+$name = "BLP2-Format-Plugin-v$Version-Windows-x64"
 $package = Join-Path $OutputDirectory "$name.zip"
 $staging = Join-Path $OutputDirectory $name
 if ((Test-Path -LiteralPath $package) -or (Test-Path -LiteralPath $staging)) {
@@ -79,7 +79,7 @@ try {
 	$install = (Get-Content -LiteralPath $installTemplate -Raw).Replace('{{VERSION}}', $Version)
 	Set-Content -LiteralPath (Join-Path $staging 'INSTALL.txt') -Value $install -Encoding UTF8
 
-	$header = @("BLP2 Photoshop $Version", "Built: $(Get-Date -Format 'yyyy-MM-dd')")
+	$header = @("BLP2 Format Plug-in for Adobe Photoshop $Version", "Built: $(Get-Date -Format 'yyyy-MM-dd')")
 	if ($commit) { $header += "Commit: $commit" }
 	Set-Content -LiteralPath (Join-Path $staging 'RELEASE-NOTES.txt') -Value ($header + '' + $notes) -Encoding UTF8
 
